@@ -1,0 +1,45 @@
+# Local SDK and build/test outputs
+.dotnet/
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+*.trx
+*.coverage
+*.coveragexml
+
+# Editor/OS state
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+.DS_Store
+
+# Local configuration, secrets, private data and diagnostics
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+appsettings.Development.json
+secrets.json
+secrets/
+credentials/
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+data/
+private/
+backups/
+evidence/
+logs/
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.dump

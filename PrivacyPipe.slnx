@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PrivacyPipe.Application/PrivacyPipe.Application.csproj" />
+    <Project Path="src/PrivacyPipe.Infrastructure/PrivacyPipe.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PrivacyPipe.Application.Tests/PrivacyPipe.Application.Tests.csproj" />
+    <Project Path="tests/PrivacyPipe.Infrastructure.Tests/PrivacyPipe.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

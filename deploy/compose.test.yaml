@@ -1,0 +1,5 @@
+services:
+  db:
+    environment:
+      POSTGRES_DB: privacypipe_test
+      PRIVACYPIPE_DB_ROLE: privacypipe_test_app
