@@ -1,0 +1,6 @@
+# 007 — Adapter contracts
+
+- The application owns typed result and capability contracts. The separately compiled Brokers library contains a fixture-only adapter with explicit registration; exact key/version resolution with duplicate registrations rejected. Non-fictional sites are not routable in this development phase.
+- Observation results distinguish candidates, explicit no-record, unsupported, human action/access restriction, retryable and permanent failures. Bound candidate count and identifiers/timestamps. Comparison values are transient and redacted in string representations; only explicit fixture IDs are passed to the adapter, never stored private profile details.
+- Planning returns typed intent metadata only (site, purpose, channel kind, opaque candidate ID); no message payload, arbitrary destination, credentials, execute/send, network/browser dependency or reflection loader. Unknown/disabled or capability-incompatible channels produce typed unsupported results. Any actual dispatch would require a separately implemented and reviewed central policy/outbound boundary later.
+- Trusted compiled adapter code is still a code-review boundary; an interface is not an OS sandbox. This phase includes no live adapter or transport. The fixture can only read its injected in-memory results; missing fixture is a failure rather than a false no-record.

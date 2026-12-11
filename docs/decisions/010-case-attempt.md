@@ -1,0 +1,5 @@
+# 010 — Case and attempt lifecycle
+
+Use PostgreSQL unique profile/organization and case/generation indexes and a partial unique index for open attempts. Serialize mutations with the existing owner/profile row lock; expected revisions reject stale changes. Attach a persisted current-profile-version finding once to an attempt, using the canonical site organization. A strong, fresh observation is required for creation; for a new generation following Removed, Suppressed or NoRecord, require recorded absence and a source timestamp newer than it. Ambiguous observations and cached prior observations cannot start a new generation. The 30-day freshness window reuses the matching proposal. Case history contains only revision, typed state, timestamps and scoped protected evidence IDs. Verification does not change the outcome; NoRecord is never counted as removal.
+
+These are local lifecycle facts only. Simulated transitions into submission states do not dispatch anything or authorize future delivery. No monitoring scheduler, API endpoint, provider, direct inquiry creation or Temporal integration is introduced.

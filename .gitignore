@@ -25,6 +25,9 @@ appsettings.*.Local.json
 appsettings.Development.json
 secrets.json
 secrets/
+keys/
+key-v*.bin
+*.token
 credentials/
 *.pem
 *.key
@@ -43,3 +46,12 @@ logs/
 *.sqlite3
 *.sqlite3-*
 *.dump
+
+# Local dashboard build and dependencies
+web/node_modules/
+web/dist/
+src/PrivacyPipe.Api/wwwroot/dashboard/
+
+# Protected export/backup envelopes (always keep outside the repository)
+*.ppb
+*.ppx

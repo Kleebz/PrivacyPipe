@@ -20,7 +20,9 @@ if [[ "$docker_endpoint" != unix://* ]]; then
 fi
 
 test_project=tests/PrivacyPipe.Infrastructure.Tests/PrivacyPipe.Infrastructure.Tests.csproj
-if [[ ! -f tests/PrivacyPipe.Infrastructure.Tests/bin/Release/net10.0/PrivacyPipe.Infrastructure.Tests.dll ]]; then
+api_test_project=tests/PrivacyPipe.Api.Tests/PrivacyPipe.Api.Tests.csproj
+if [[ ! -f tests/PrivacyPipe.Infrastructure.Tests/bin/Release/net10.0/PrivacyPipe.Infrastructure.Tests.dll ||
+      ! -f tests/PrivacyPipe.Api.Tests/bin/Release/net10.0/PrivacyPipe.Api.Tests.dll ]]; then
   echo "Build PrivacyPipe.slnx in Release configuration before running integration tests." >&2
   exit 1
 fi
@@ -70,7 +72,12 @@ fi
 export PRIVACYPIPE_INTEGRATION_PORT="${address##*:}"
 
 dotnet test "$test_project" -c Release --no-restore --no-build \
-  --filter 'TestCategory=Integration&TestCategory!=AfterRestart'
+  --filter 'TestCategory=Integration&TestCategory=MigrationSetup'
+dotnet test "$test_project" -c Release --no-restore --no-build \
+  --filter 'TestCategory=Integration&TestCategory!=AfterRestart&TestCategory!=MigrationSetup&TestCategory!=TemporalIntegration&TestCategory!=RecoveryIntegration'
+
+dotnet test "$api_test_project" -c Release --no-restore --no-build \
+  --filter 'TestCategory=Integration'
 
 # Restart the isolated server with its existing volume. No runtime project used.
 "${compose[@]}" stop db
@@ -82,4 +89,4 @@ if [[ "$address" != 127.0.0.1:* ]]; then
 fi
 export PRIVACYPIPE_INTEGRATION_PORT="${address##*:}"
 dotnet test "$test_project" -c Release --no-restore --no-build \
-  --filter 'TestCategory=Integration&TestCategory=AfterRestart'
+  --filter 'TestCategory=Integration&TestCategory=AfterRestart&TestCategory!=TemporalIntegration'

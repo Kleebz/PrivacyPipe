@@ -93,6 +93,12 @@
         "contentHash": "2d9suQBg9VeZ9pAStOXLz6l7Co9olPnrb6PpMBadiOZ6ggQpDkKxYXV1Z86Z/7xRij/3/QnzmBEUJ5YgtR6WeQ=="
       },
       "privacypipe.application": {
+        "type": "Project",
+        "dependencies": {
+          "PrivacyPipe.Domain": "[1.0.0, )"
+        }
+      },
+      "privacypipe.domain": {
         "type": "Project"
       }
     }

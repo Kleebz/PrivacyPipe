@@ -1,0 +1,3 @@
+# 019 — Fixture core gate
+
+Use the existing real Temporal and disposable PostgreSQL harness to test two complete fictional flows from representative listing/email fixture through scoped discovery/preview, durable simulated submission, protected mock receipt/correlated reply and eventual close. Persist replies and repeated wake signals with the worker stopped, then restart Temporal, both database services and the worker. Assert separate Removed and NoRecord outcomes and exactly one simulated reservation per attempt, including uncertain mocked submission. No production code changes or real provider, data, broker or destination. See [gate and blockers](../PILOT_GATE.md).

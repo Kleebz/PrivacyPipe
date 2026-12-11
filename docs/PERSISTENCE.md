@@ -1,6 +1,6 @@
 # Local persistence development
 
-This is a development-only PostgreSQL skeleton. No real identity records belong in it. No production deployment, TLS configuration, encrypted storage or backup automation is supplied yet.
+This is a development-only PostgreSQL setup. No real identity records belong in it. Profile fields and evidence references have authenticated field protection; production deployment, TLS configuration, disk/backup encryption and backup automation are not supplied yet.
 
 ## Prerequisites
 
@@ -46,7 +46,7 @@ Keep the original secret files for that volume. The official image's initializat
 
 ## Migration convention
 
-EF Core uses timestamped, named migrations and a model snapshot in `src/PrivacyPipe.Infrastructure/Persistence/Migrations/`. The initial baseline intentionally contains no tables for product features. Bootstrap creates the application schema; EF records the baseline in `privacypipe."__EFMigrationsHistory"`.
+EF Core uses timestamped, named migrations and a model snapshot in `src/PrivacyPipe.Infrastructure/Persistence/Migrations/`. The initial baseline intentionally contains no tables for product features; the Identity phase adds profile, protected evidence-reference and audit tables, Discovery adds the reviewed registry, run summaries and protected derived observations; Core workflow adds scoped cases, attempts, attachment/history tables, simulation policy decisions/controls, and durable local action intents/events and explicit synthetic attempt plans/inbox events. The 016–017 fixture mailbox migrations add encrypted synthetic credentials, cursor checkpoints, receipt metadata, and minimized incoming records. Temporal workflow/visibility persistence is a separate PostgreSQL instance described in [TEMPORAL.md](TEMPORAL.md). Bootstrap creates the application schema; EF records the baseline in `privacypipe."__EFMigrationsHistory"`.
 
 For future model changes, generate and inspect a new migration, its snapshot and the SQL before applying. Never edit an already-applied migration or substitute `EnsureCreated` for migrations.
 
@@ -60,6 +60,23 @@ The design-time factory requires the explicit application password-file setting 
 
 ## Isolated integration tests
 
-After a successful Release build, run `scripts/test-persistence.sh`. It uses the cached image with `--pull never`, a randomized Compose project and port, a dedicated test-only database and role, and password files generated outside the repository. The test connection verifies the database name and current role before migrating. No test takes a runtime connection string or executes a database drop. The harness stops/restarts its own container to test persistence, then removes its disposable project and secrets. No development volumes are accessed or removed.
+After a successful Release build, run `scripts/test-persistence.sh`. It uses the cached image with `--pull never`, a randomized Compose project and port, a dedicated test-only database and role, and password files generated outside the repository. The test connection verifies the database name and current role before migrating. No test takes a runtime connection string or executes a database drop. The harness applies migrations in order, runs protected-storage and localhost API integration tests, stops/restarts its own container to test persistence, then removes its disposable project and secrets. No development volumes are accessed or removed.
 
 Unit tests never require Docker: `dotnet test PrivacyPipe.slnx -c Release --no-build --no-restore --filter 'TestCategory!=Integration'`.
+
+## Protected storage keys
+
+Before running application services that access profile/evidence values, provision protected keys on the local Unix host (never in the repository or database):
+
+```sh
+key_dir="$HOME/.local/share/privacy-pipe-dev/keys"
+install -d -m 0700 "$key_dir"
+if [ ! -e "$key_dir/key-v1.bin" ]; then
+  (umask 077; openssl rand 32 > "$key_dir/key-v1.bin")
+fi
+chmod 0600 "$key_dir/key-v1.bin"
+export PRIVACYPIPE_KEY_DIRECTORY="$key_dir"
+export PRIVACYPIPE_ACTIVE_KEY_VERSION=1
+```
+
+These are random binary keys, not passphrases. Do not overwrite an existing key, print it, store it in Git, or copy it into database backups. See [protection and rotation decisions](decisions/004-protected-storage.md). Production backup/restore remains a later work item. Development is for synthetic data only.

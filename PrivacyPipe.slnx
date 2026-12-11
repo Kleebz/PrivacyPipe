@@ -1,10 +1,24 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/PrivacyPipe.Api/PrivacyPipe.Api.csproj" />
     <Project Path="src/PrivacyPipe.Application/PrivacyPipe.Application.csproj" />
+    <Project Path="src/PrivacyPipe.BrowserWorker/PrivacyPipe.BrowserWorker.csproj" />
+    <Project Path="src/PrivacyPipe.Brokers/PrivacyPipe.Brokers.csproj" />
+    <Project Path="src/PrivacyPipe.Cli/PrivacyPipe.Cli.csproj" />
+    <Project Path="src/PrivacyPipe.Domain/PrivacyPipe.Domain.csproj" />
     <Project Path="src/PrivacyPipe.Infrastructure/PrivacyPipe.Infrastructure.csproj" />
+    <Project Path="src/PrivacyPipe.Mcp/PrivacyPipe.Mcp.csproj" />
+    <Project Path="src/PrivacyPipe.Recovery/PrivacyPipe.Recovery.csproj" />
+    <Project Path="src/PrivacyPipe.Worker/PrivacyPipe.Worker.csproj" />
+    <Project Path="src/PrivacyPipe.Workflows/PrivacyPipe.Workflows.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/PrivacyPipe.Api.Tests/PrivacyPipe.Api.Tests.csproj" />
     <Project Path="tests/PrivacyPipe.Application.Tests/PrivacyPipe.Application.Tests.csproj" />
+    <Project Path="tests/PrivacyPipe.BrowserWorker.Tests/PrivacyPipe.BrowserWorker.Tests.csproj" />
+    <Project Path="tests/PrivacyPipe.Brokers.Tests/PrivacyPipe.Brokers.Tests.csproj" />
+    <Project Path="tests/PrivacyPipe.Domain.Tests/PrivacyPipe.Domain.Tests.csproj" />
     <Project Path="tests/PrivacyPipe.Infrastructure.Tests/PrivacyPipe.Infrastructure.Tests.csproj" />
+    <Project Path="tests/PrivacyPipe.Workflows.Tests/PrivacyPipe.Workflows.Tests.csproj" />
   </Folder>
 </Solution>

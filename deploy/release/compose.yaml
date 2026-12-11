@@ -1,0 +1,67 @@
+# Linux local-only runtime; existing loopback DB and Temporal use separate Compose projects.
+services:
+  api:
+    image: privacy-pipe-core:0.1.0-fixture.1
+    network_mode: host
+    user: "${PRIVACYPIPE_RUNTIME_UID:?Set non-root host UID}:${PRIVACYPIPE_RUNTIME_GID:?Set host GID}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    environment:
+      PRIVACYPIPE_API_PORT: "${PRIVACYPIPE_API_PORT:-5080}"
+      PRIVACYPIPE_DB_PORT: "${PRIVACYPIPE_DB_PORT:-5432}"
+      PRIVACYPIPE_DB_APP_PASSWORD_FILE: /config/db/app
+      PRIVACYPIPE_OPERATOR_ID: "${PRIVACYPIPE_OPERATOR_ID:?Set operator GUID}"
+      PRIVACYPIPE_OPERATOR_TOKEN_FILE: /config/auth/operator.token
+      PRIVACYPIPE_KEY_DIRECTORY: /config/keys
+      PRIVACYPIPE_ACTIVE_KEY_VERSION: "${PRIVACYPIPE_ACTIVE_KEY_VERSION:-1}"
+      PRIVACYPIPE_DRY_RUN: "true"
+    volumes:
+      - type: bind
+        source: "${PRIVACYPIPE_DB_SECRET_DIRECTORY:?Set private DB application-secret directory}"
+        target: /config/db
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${PRIVACYPIPE_AUTH_DIRECTORY:?Set private operator-token directory}"
+        target: /config/auth
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${PRIVACYPIPE_KEY_DIRECTORY:?Set private field-key directory}"
+        target: /config/keys
+        read_only: true
+        bind: {create_host_path: false}
+    restart: unless-stopped
+  standard-worker:
+    image: privacy-pipe-core:0.1.0-fixture.1
+    profiles: [worker]
+    entrypoint: ["dotnet", "/app/worker/PrivacyPipe.Worker.dll"]
+    network_mode: host
+    user: "${PRIVACYPIPE_RUNTIME_UID:?Set non-root host UID}:${PRIVACYPIPE_RUNTIME_GID:?Set host GID}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    environment:
+      PRIVACYPIPE_TEMPORAL_PORT: "${PRIVACYPIPE_TEMPORAL_PORT:-7233}"
+      PRIVACYPIPE_TEMPORAL_NAMESPACE: privacypipe-local
+      PRIVACYPIPE_TEMPORAL_SECRET_DIR: /config/temporal
+    volumes:
+      - type: bind
+        source: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:-/nonexistent}"
+        target: /config/temporal
+        read_only: true
+        bind: {create_host_path: false}
+    restart: unless-stopped
+  browser:
+    image: privacy-pipe-browser:0.1.0-fixture.1
+    profiles: [browser]
+    network_mode: none
+    stdin_open: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    shm_size: 256m

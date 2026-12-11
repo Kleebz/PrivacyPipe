@@ -299,6 +299,15 @@
           "System.Composition.Hosting": "9.0.0",
           "System.Composition.Runtime": "9.0.0"
         }
+      },
+      "privacypipe.application": {
+        "type": "Project",
+        "dependencies": {
+          "PrivacyPipe.Domain": "[1.0.0, )"
+        }
+      },
+      "privacypipe.domain": {
+        "type": "Project"
       }
     }
   }

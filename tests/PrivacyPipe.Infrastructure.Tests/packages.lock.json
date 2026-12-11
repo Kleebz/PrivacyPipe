@@ -34,6 +34,11 @@
           "MSTest.Analyzers": "4.5.3"
         }
       },
+      "Google.Protobuf": {
+        "type": "Transitive",
+        "resolved": "3.26.1",
+        "contentHash": "CHZX8zXqhF/fdUtd+AYzew8T2HFkAoe5c7lbGxZY/qryAlQXckDvM5BfOJjXlMS7kyICqQTMszj4w1bX5uBJ/w=="
+      },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
         "resolved": "2.23.0",
@@ -197,6 +202,11 @@
         "resolved": "4.5.3",
         "contentHash": "2d9suQBg9VeZ9pAStOXLz6l7Co9olPnrb6PpMBadiOZ6ggQpDkKxYXV1Z86Z/7xRij/3/QnzmBEUJ5YgtR6WeQ=="
       },
+      "NexusRpc": {
+        "type": "Transitive",
+        "resolved": "0.5.0",
+        "contentHash": "Kcb6c8xHvWy+Q3shNro1I1ZFBWKmnJxxumRpo5qoiLpm3mi+a1dh9rxF4ZnJ/3RTSBGD0x5TXNbTaucOuPFWnA=="
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "10.0.4",
@@ -215,13 +225,53 @@
           "Npgsql": "10.0.4"
         }
       },
+      "Temporalio": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "pggaD4WmzPg3zuGF5JLmgO3l6F+7WLr0xG5g3XlM3SlBqUMfutTH4NlAJbiR7QlvTxS9aPTtTEOIit+3KcnCmA==",
+        "dependencies": {
+          "Google.Protobuf": "3.26.1",
+          "Microsoft.Extensions.Logging.Abstractions": "2.2.0",
+          "NexusRpc": "0.5.0"
+        }
+      },
+      "privacypipe.application": {
+        "type": "Project",
+        "dependencies": {
+          "PrivacyPipe.Domain": "[1.0.0, )"
+        }
+      },
+      "privacypipe.brokers": {
+        "type": "Project",
+        "dependencies": {
+          "PrivacyPipe.Application": "[1.0.0, )"
+        }
+      },
+      "privacypipe.domain": {
+        "type": "Project"
+      },
       "privacypipe.infrastructure": {
         "type": "Project",
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "[10.0.16, 10.0.16]",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, 10.0.16]",
           "Npgsql": "[10.0.4, 10.0.4]",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, 10.0.4]"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, 10.0.4]",
+          "PrivacyPipe.Application": "[1.0.0, )"
+        }
+      },
+      "privacypipe.worker": {
+        "type": "Project",
+        "dependencies": {
+          "PrivacyPipe.Infrastructure": "[1.0.0, )",
+          "PrivacyPipe.Workflows": "[1.0.0, )"
+        }
+      },
+      "privacypipe.workflows": {
+        "type": "Project",
+        "dependencies": {
+          "PrivacyPipe.Application": "[1.0.0, )",
+          "Temporalio": "[1.22.0, 1.22.0]"
         }
       }
     }

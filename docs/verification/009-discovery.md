@@ -1,0 +1,16 @@
+# 009 — Discovery and phase verification
+
+- `dotnet restore PrivacyPipe.slnx`, `dotnet restore PrivacyPipe.slnx --locked-mode`: passed; added test-only project reference, no additional external dependency.
+- `dotnet ef migrations add DiscoveryObservations --project src/PrivacyPipe.Infrastructure --output-dir Persistence/Migrations --configuration Release --no-build` with temporary generated design-time file: passed.
+- `dotnet build PrivacyPipe.slnx -c Release --no-restore`: passed repeatedly, 0 warnings/errors.
+- `dotnet test PrivacyPipe.slnx -c Release --no-build --no-restore --filter 'TestCategory!=Integration'`: **35/35** units passed (including all matching/fixture contracts and previous phases).
+- `scripts/test-persistence.sh`: **14/14** real isolated PostgreSQL/API integration tests passed on repeated runs. Three new discovery cases cover owner/site mapping, high/ambiguous classification and dropping all unrelated fields/IDs, protected scope-bound evidence, repeat request/observation deduplication and evidence conflict, stale profile edit, no-record vs no matching candidate vs inaccessible/unsupported/permanent/retryable failure, non-fictional dry-run block without adapter call, cross-owner and missing discovery scope, timeout and nonoverlap while an adapter is unsettled, and revocation while waiting with direct DB assertion of no run persisted. Includes registry import and all prior migrations, API and restart tests. All disposable projects/secrets cleaned.
+- `dotnet format PrivacyPipe.slnx --no-restore` (generated migration) then `dotnet format PrivacyPipe.slnx --verify-no-changes --no-restore`: passed.
+- `dotnet list PrivacyPipe.slnx package --vulnerable --include-transitive`: no vulnerable packages reported in all 10 projects by current sources.
+- `dotnet ef migrations has-pending-model-changes --project src/PrivacyPipe.Infrastructure --configuration Release --no-build` with temporary generated design-time file: no changes pending.
+- `unshare --user --map-root-user --net bash -c 'set -e; ip link set lo up; dotnet test PrivacyPipe.slnx -c Release --no-build --no-restore --filter "TestCategory!=Integration"'`: 35/35 passed with no external routes; VSTest temporary-artifacts fallback diagnostic, exit 0.
+- `git diff --check`: passed. Reviewed registry/matcher/fixture/pipeline new files, migration and dependencies; no live source fetching, browser, outbound action, personal records or third-party enrichment. No actual approved real source list imported; fixture-only matches are not validated against production populations. No background scheduling/Temporal or case work.
+
+Previous verification details: [006](006-broker-registry.md), [007](007-adapter-contract.md), [008](008-matching.md), [Identity](005-auth-api.md).
+
+Final repository/privacy review: 165 candidate tracked/untracked source/document files checked; 14 reviewed synthetic or variable matches and no unexplained secret/personal-data patterns. No known network/browser/mail primitives in fixture adapter/pipeline sources. No remaining disposable test containers/volumes, no staged files, one approved local Foundation commit and no remote. Pattern scanning is a supplemental check, not a release audit.

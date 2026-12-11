@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "privacypipe.application": {
+        "type": "Project",
+        "dependencies": {
+          "PrivacyPipe.Domain": "[1.0.0, )"
+        }
+      },
+      "privacypipe.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}

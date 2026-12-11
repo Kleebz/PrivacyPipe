@@ -40,6 +40,7 @@ public static class LocalDatabase
         return new DbContextOptionsBuilder<PrivacyPipeDbContext>()
             .UseNpgsql(connection.ConnectionString, options =>
                 options.MigrationsHistoryTable("__EFMigrationsHistory", "privacypipe"))
+            .EnableSensitiveDataLogging(false)
             .Options;
     }
 }

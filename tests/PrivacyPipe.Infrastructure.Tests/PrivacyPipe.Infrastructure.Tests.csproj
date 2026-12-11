@@ -9,4 +9,8 @@
     <PackageReference Include="MSTest.TestFramework" Version="[4.5.3]" />
     <ProjectReference Include="../../src/PrivacyPipe.Infrastructure/PrivacyPipe.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PrivacyPipe.Brokers\PrivacyPipe.Brokers.csproj" />
+    <ProjectReference Include="..\..\src\PrivacyPipe.Worker\PrivacyPipe.Worker.csproj" />
+  </ItemGroup>
 </Project>

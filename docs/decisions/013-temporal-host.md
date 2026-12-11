@@ -1,0 +1,7 @@
+# 013 — Local Temporal hosting
+
+Pin the current patched 1.32 server release (1.32.3) and matching admin-tools by image digest; .NET Temporalio 1.22.0 is pinned with NuGet lock files. Both are verified against upstream release notes. Use an isolated PostgreSQL container and volume, with separate workflow/visibility databases owned by a dedicated non-superuser role. Match schema tool version to server. Use an authenticated loopback frontend, internal database network and private local mTLS (not an anonymous dev server). No UI exposed. See [deployment](../TEMPORAL.md).
+
+A new Workflows project contains deterministic, inert opaque-ID workflow code. A separate Worker executable registers one standard versioned queue and only this fixture workflow, supports authenticated server health and host cancellation, and otherwise has no callable app DB, provider or adapter. The fixture accepts one GUID, waits for an empty signal and returns the same GUID. It cannot send or perform I/O. This tests durable startup/signal/replay behavior in real Temporal with SQL persistence.
+
+Bootstrap secrets are generated on demand outside Git, no bundled sample keys. A local trusted certificate holder can administer the service, so fine-grained authorization and remote workers remain unimplemented. Retention and capacity choices are initial local proposals; production TLS rotation, backups and service-manager packaging remain review gates.

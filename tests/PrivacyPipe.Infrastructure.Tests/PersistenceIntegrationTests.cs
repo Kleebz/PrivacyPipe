@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PrivacyPipe.Infrastructure.Persistence;
 
@@ -8,23 +10,30 @@ namespace PrivacyPipe.Infrastructure.Tests;
 [TestCategory("Integration")]
 public sealed class PersistenceIntegrationTests
 {
-    private const string TestDatabase = "privacypipe_test";
-    private const string TestRole = "privacypipe_test_app";
-
     [TestMethod]
+    [TestCategory("MigrationSetup")]
     public async Task FreshMigrationAndRepeatStartup()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        await using (var context = await OpenVerifiedTestDatabaseAsync(timeout.Token))
+        await using (var context = await TestDatabase.OpenVerifiedAsync(timeout.Token))
         {
             Assert.IsEmpty(await context.Database.GetAppliedMigrationsAsync(timeout.Token));
+            string[] migrations = context.Database.GetMigrations().ToArray();
+            for (int i = 0; i < migrations.Length - 1; i++)
+            {
+                await context.Database.GetService<IMigrator>().MigrateAsync(migrations[i], timeout.Token);
+                Assert.HasCount(i + 1, await context.Database.GetAppliedMigrationsAsync(timeout.Token));
+            }
+
             await DatabaseMigration.ApplyAsync(context, timeout.Token);
-            Assert.HasCount(1, await context.Database.GetAppliedMigrationsAsync(timeout.Token));
+            CollectionAssert.AreEqual(context.Database.GetMigrations().ToArray(),
+                (await context.Database.GetAppliedMigrationsAsync(timeout.Token)).ToArray());
         }
 
-        await using var restartedContext = await OpenVerifiedTestDatabaseAsync(timeout.Token);
+        await using var restartedContext = await TestDatabase.OpenVerifiedAsync(timeout.Token);
         await DatabaseMigration.ApplyAsync(restartedContext, timeout.Token);
-        Assert.HasCount(1, await restartedContext.Database.GetAppliedMigrationsAsync(timeout.Token));
+        CollectionAssert.AreEqual(restartedContext.Database.GetMigrations().ToArray(),
+            (await restartedContext.Database.GetAppliedMigrationsAsync(timeout.Token)).ToArray());
     }
 
     [TestMethod]
@@ -32,17 +41,19 @@ public sealed class PersistenceIntegrationTests
     public async Task MigrationHistorySurvivesDatabaseRestart()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        await using var context = await OpenVerifiedTestDatabaseAsync(timeout.Token);
-        Assert.HasCount(1, await context.Database.GetAppliedMigrationsAsync(timeout.Token));
+        await using var context = await TestDatabase.OpenVerifiedAsync(timeout.Token);
+        CollectionAssert.AreEqual(context.Database.GetMigrations().ToArray(),
+            (await context.Database.GetAppliedMigrationsAsync(timeout.Token)).ToArray());
         await DatabaseMigration.ApplyAsync(context, timeout.Token);
-        Assert.HasCount(1, await context.Database.GetAppliedMigrationsAsync(timeout.Token));
+        CollectionAssert.AreEqual(context.Database.GetMigrations().ToArray(),
+            (await context.Database.GetAppliedMigrationsAsync(timeout.Token)).ToArray());
     }
 
     [TestMethod]
     public async Task AppRoleIsRestricted()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-        await using var context = await OpenVerifiedTestDatabaseAsync(timeout.Token);
+        await using var context = await TestDatabase.OpenVerifiedAsync(timeout.Token);
         await using var command = context.Database.GetDbConnection().CreateCommand();
         command.CommandText = """
             SELECT rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls,
@@ -66,10 +77,10 @@ public sealed class PersistenceIntegrationTests
     [TestMethod]
     public async Task IncorrectCredentialsProduceClearRedactedFailure()
     {
-        var (port, _) = ReadTestSettings();
-        const string wrongPassword = "synthetic-wrong-password";
+        var (port, _) = TestDatabase.ReadSettings();
+        string wrongPassword = Guid.NewGuid().ToString("N"); // Random deliberately incorrect fixture credential.
         await using var context = new PrivacyPipeDbContext(
-            LocalDatabase.CreateOptions(port, wrongPassword, TestDatabase, TestRole));
+            LocalDatabase.CreateOptions(port, wrongPassword, TestDatabase.Name, TestDatabase.Role));
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         var error = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             () => DatabaseMigration.ApplyAsync(context, timeout.Token));
@@ -79,40 +90,4 @@ public sealed class PersistenceIntegrationTests
         Assert.IsNull(error.InnerException, "Provider details must not leak into startup errors.");
     }
 
-    private static (int Port, string Password) ReadTestSettings()
-    {
-        if (!int.TryParse(Environment.GetEnvironmentVariable("PRIVACYPIPE_INTEGRATION_PORT"), out int port) ||
-            port is < 1 or > 65535 ||
-            Environment.GetEnvironmentVariable("PRIVACYPIPE_INTEGRATION_PASSWORD_FILE") is not { } file ||
-            !File.Exists(file))
-        {
-            throw new InvalidOperationException("Run scripts/test-persistence.sh to provision the disposable test database.");
-        }
-
-        return (port, File.ReadAllText(file).TrimEnd('\r', '\n'));
-    }
-
-    // Never accept a runtime connection string. Verify the actual database and role
-    // before any migration, even if a caller supplies the wrong local port.
-    private static async Task<PrivacyPipeDbContext> OpenVerifiedTestDatabaseAsync(CancellationToken cancellationToken)
-    {
-        var (port, password) = ReadTestSettings();
-        var context = new PrivacyPipeDbContext(LocalDatabase.CreateOptions(port, password, TestDatabase, TestRole));
-        try
-        {
-            await context.Database.OpenConnectionAsync(cancellationToken);
-            await using var command = context.Database.GetDbConnection().CreateCommand();
-            command.CommandText = "SELECT current_database(), current_user";
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            Assert.IsTrue(await reader.ReadAsync(cancellationToken));
-            Assert.AreEqual(TestDatabase, reader.GetString(0));
-            Assert.AreEqual(TestRole, reader.GetString(1));
-            return context;
-        }
-        catch
-        {
-            await context.DisposeAsync();
-            throw;
-        }
-    }
 }

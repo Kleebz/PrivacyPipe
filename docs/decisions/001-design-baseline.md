@@ -6,7 +6,9 @@ Accepted values: 30-day default scan, 14-day post-removal verification, 7–14-d
 
 Economic constraint: owner should not incur required hosting/service/token cost for the public project; users bring own infrastructure/mailbox and optional paid agent tools. Core should still run without agent. Verify actual hosting/provider limits before relying on a specific service.
 
-Proposals to review when relevant: Apache-2.0 license (not yet selected); precise match thresholds and corroboration rules based on synthetic/verified examples; 14-day reminder interval and two reminders max; exact package layout, auth solution, key management, browser/agent isolation, provider capabilities; notification delivery initially email; public container registry and release platform subject to current terms. Escalation drafts are reviewed/submitted by human. No jurisdiction-specific legal claims without fresh verification.
+Accepted license: Apache-2.0 (operator approved during item 036).
+
+Proposals to review when relevant: precise match thresholds and corroboration rules based on synthetic/verified examples; 14-day reminder interval and two reminders max; exact package layout, auth solution, key management, browser/agent isolation, provider capabilities; notification delivery initially email; public container registry and release platform subject to current terms. Escalation drafts are reviewed/submitted by human. No jurisdiction-specific legal claims without fresh verification.
 
 Open implementation decisions: authorized pilot brokers; retention duration of screenshots and backups; consent/revocation UX; mailbox reauthorization flow; provider budget metric (provider usage may be unavailable); worker network setup; restore policy for deleted profiles. Resolve at relevant item, documenting design rationale in a short ADR if material. Do not make these all blockers for foundation.
 

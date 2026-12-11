@@ -1,0 +1,12 @@
+services:
+  api:
+    environment:
+      PRIVACYPIPE_MCP_ID: "${PRIVACYPIPE_MCP_ID:?Set distinct MCP identity}"
+      PRIVACYPIPE_MCP_PROFILE_ID: "${PRIVACYPIPE_MCP_PROFILE_ID:?Set explicit profile scope}"
+      PRIVACYPIPE_MCP_TOKEN_FILE: /config/mcp/mcp.token
+    volumes:
+      - type: bind
+        source: "${PRIVACYPIPE_MCP_AUTH_DIRECTORY:?Set dedicated MCP credential directory}"
+        target: /config/mcp
+        read_only: true
+        bind: {create_host_path: false}

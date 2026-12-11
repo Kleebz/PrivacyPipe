@@ -1,0 +1,121 @@
+name: privacy-pipe-temporal-dev
+services:
+  temporal-db:
+    image: postgres:18.7-alpine@sha256:b6972e1115a4ff8eba5d7f7d19184926d1e16d7d1136ae1e1a7ebf286da0f015
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/temporal_db_admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - temporal-data:/var/lib/postgresql
+      - ./init-temporal-db.sh:/docker-entrypoint-initdb.d/10-init-temporal-db.sh:ro
+    secrets:
+      - temporal_db_admin
+      - temporal_db_role
+    networks: [temporal-db-net]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  temporal-schema:
+    image: temporalio/admin-tools:1.32.3@sha256:3543f8b37ea077e2a220e56644ddb87024ad1b4311d217de57faed0b49ef40d5
+    depends_on:
+      temporal-db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/scripts/setup-temporal-schema.sh"]
+    volumes:
+      - ./setup-temporal-schema.sh:/scripts/setup-temporal-schema.sh:ro
+    secrets: [temporal_db_role]
+    networks: [temporal-db-net]
+
+  temporal:
+    image: temporalio/server:1.32.3@sha256:58396de462cc6bba5fc9590412ca1a1e7a112f2a1ae048b1db93b0ca5d8aa3a3
+    depends_on:
+      temporal-schema:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "/scripts/start-temporal.sh"]
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: temporal-db
+      POSTGRES_USER: temporal_runtime
+      BIND_ON_IP: 0.0.0.0
+      NUM_HISTORY_SHARDS: "512"
+      DYNAMIC_CONFIG_FILE_PATH: /etc/temporal/config/dynamicconfig/docker.yaml
+      TEMPORAL_TLS_REQUIRE_CLIENT_AUTH: "true"
+      TEMPORAL_TLS_SERVER_CERT: /run/secrets/temporal_server_cert
+      TEMPORAL_TLS_SERVER_KEY: /run/secrets/temporal_server_key
+      TEMPORAL_TLS_SERVER_CA_CERT: /run/secrets/temporal_ca
+      TEMPORAL_TLS_INTERNODE_SERVER_NAME: temporal
+      TEMPORAL_TLS_FRONTEND_CERT: /run/secrets/temporal_server_cert
+      TEMPORAL_TLS_FRONTEND_KEY: /run/secrets/temporal_server_key
+      TEMPORAL_TLS_CLIENT1_CA_CERT: /run/secrets/temporal_ca
+      TEMPORAL_TLS_CLIENT2_CA_CERT: /run/secrets/temporal_ca
+      TEMPORAL_TLS_FRONTEND_SERVER_NAME: temporal
+    volumes:
+      - ./start-temporal.sh:/scripts/start-temporal.sh:ro
+      - ./temporal-dynamicconfig.yaml:/etc/temporal/config/dynamicconfig/docker.yaml:ro
+    secrets:
+      - temporal_db_role
+      - temporal_ca
+      - temporal_server_cert
+      - temporal_server_key
+    networks: [temporal-db-net, temporal-client-net]
+    ports:
+      - target: 7233
+        published: "${PRIVACYPIPE_TEMPORAL_PORT:-7233}"
+        host_ip: 127.0.0.1
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "7233"]
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+
+  temporal-namespace:
+    image: temporalio/admin-tools:1.32.3@sha256:3543f8b37ea077e2a220e56644ddb87024ad1b4311d217de57faed0b49ef40d5
+    depends_on:
+      temporal:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/scripts/setup-temporal-namespace.sh"]
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_TLS_SERVER_NAME: temporal
+      TEMPORAL_TLS_SERVER_CA_CERT_PATH: /run/secrets/temporal_ca
+      TEMPORAL_TLS_CLIENT_CERT_PATH: /run/secrets/temporal_client_cert
+      TEMPORAL_TLS_CLIENT_KEY_PATH: /run/secrets/temporal_client_key
+      PRIVACYPIPE_TEMPORAL_NAMESPACE: "${PRIVACYPIPE_TEMPORAL_NAMESPACE:-privacypipe-local}"
+    volumes:
+      - ./setup-temporal-namespace.sh:/scripts/setup-temporal-namespace.sh:ro
+    secrets:
+      - temporal_ca
+      - temporal_client_cert
+      - temporal_client_key
+    networks: [temporal-client-net]
+
+networks:
+  temporal-db-net:
+    internal: true
+  temporal-client-net:
+    driver: bridge
+volumes:
+  temporal-data:
+secrets:
+  temporal_db_admin:
+    file: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:?Set protected Temporal secret directory}/db-admin"
+  temporal_db_role:
+    file: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:?Set protected Temporal secret directory}/db-role"
+  temporal_ca:
+    file: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:?Set protected Temporal secret directory}/ca.pem"
+  temporal_server_cert:
+    file: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:?Set protected Temporal secret directory}/server.pem"
+  temporal_server_key:
+    file: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:?Set protected Temporal secret directory}/server.key"
+  temporal_client_cert:
+    file: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:?Set protected Temporal secret directory}/client.pem"
+  temporal_client_key:
+    file: "${PRIVACYPIPE_TEMPORAL_SECRET_DIR:?Set protected Temporal secret directory}/client.key"

@@ -1,0 +1,15 @@
+services:
+  api:
+    environment:
+      PRIVACYPIPE_DELETION_MANIFEST_DIRECTORY: /recovery/markers
+      PRIVACYPIPE_DELETION_MANIFEST_KEY_FILE: /recovery/key/manifest.key
+    volumes:
+      - type: bind
+        source: "${PRIVACYPIPE_DELETION_MANIFEST_DIRECTORY:?Set independent private marker directory}"
+        target: /recovery/markers
+        bind: {create_host_path: false}
+      - type: bind
+        source: "${PRIVACYPIPE_DELETION_KEY_DIRECTORY:?Set independent private manifest key directory}"
+        target: /recovery/key
+        read_only: true
+        bind: {create_host_path: false}

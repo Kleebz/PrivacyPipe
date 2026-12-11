@@ -12,8 +12,8 @@ src/
   PrivacyPipe.Brokers/         # Typed broker adapters, grouped by stable broker ID
   PrivacyPipe.BrowserWorker/   # Optional permitted Playwright tasks
   PrivacyPipe.AgentWorker/     # Optional restricted provider runner
-  PrivacyPipe.Mcp/             # Thin MCP adapter over API, later
-  PrivacyPipe.Cli/             # Thin operator client, later
+  PrivacyPipe.Mcp/             # Thin read-only stdio MCP adapter over API
+  PrivacyPipe.Cli/             # Thin authenticated operator CLI
   web/                     # Svelte
 tests/                     # Corresponding focused test projects, fictional fixtures
 deploy/                    # Compose, documented worker configuration

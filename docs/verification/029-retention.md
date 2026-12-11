@@ -1,0 +1,6 @@
+# 029 — Retention verification
+
+- `dotnet build PrivacyPipe.slnx -c Release --no-restore`: zero warnings/errors. Generated and applied deletion-marker migration with ephemeral design-time secret.
+- `dotnet test PrivacyPipe.slnx -c Release --no-build --no-restore --filter 'TestCategory!=Integration'`: 90 passed, including exact expiry/hold boundaries, configurable screenshot/backup periods, early purpose completion and retained minimized history.
+- `scripts/test-persistence.sh`: 32 passed (1 migration, 26 infrastructure, 2 API, 3 after actual PostgreSQL restart). New disposable test verifies encrypted owner-only export (cross-owner and copied-scope denial, no other profile's data), explicit confirmation/version guard, transactional physical row deletion, idempotence, hashed marker manifest, cancellation of queued local workflows, invalidated browser lease, blocked outbox replay, zero scoped evidence/history/audit/agent/urgent marker counts and unaffected independent profile.
+- Formatting completed. Existing browser/Temporal suites will be rerun in 030. No actual identity records or backup files deleted; raw artifact classes not yet stored, no real retention scheduler or purge endpoint. Export size bound and physical storage/remote backup caveats documented in decision. Separate encrypted manifest/restore validation remains 030.

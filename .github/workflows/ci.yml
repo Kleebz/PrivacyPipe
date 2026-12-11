@@ -1,0 +1,56 @@
+name: Synthetic fixture CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  PRIVACYPIPE_HOSTED_NETWORK_NAMESPACE: "1"
+
+jobs:
+  fixture-tests:
+    # Hosted ephemeral runner only. No repository secrets, provider accounts or uploads.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          skip-lts-prepass: true
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+      - name: Install test-only OS prerequisites on runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y uuid-runtime iproute2
+      - name: Source scan, build, offline unit tests and dependency audit
+        run: scripts/check-ci.sh build
+      - name: Provision isolated fixture test runtimes
+        run: |
+          web/node_modules/.bin/playwright install-deps chromium
+          scripts/provision-fixture-tests.sh
+      - name: Integration and browser tests
+        run: scripts/check-ci.sh integration
+      - name: Build and verify local release package (manual workflow only)
+        if: github.event_name == 'workflow_dispatch'
+        run: scripts/check-ci.sh release
